@@ -422,12 +422,12 @@
       align: 'center',
     }).setOrigin(0.5, 0).setDepth(DEPTH_UI).setVisible(false);
 
-    // Action prompt bar (bottom)
-    this._actionBarBg = this.add.rectangle(480, 700, 960, 40, COL_UI_BG, 0.85)
+    // Action prompt bar (bottom) — position/size updated dynamically in _showCombatActions
+    this._actionBarBg = this.add.rectangle(480, 680, 960, 50, COL_UI_BG, 0.9)
       .setOrigin(0.5).setDepth(DEPTH_UI).setVisible(false);
-    this._actionText = this.add.text(480, 700, '', {
+    this._actionText = this.add.text(480, 680, '', {
       fontFamily: 'QSci',
-      fontSize: '9px',
+      fontSize: '16px',
       color: COL_UI_ACTION,
       align: 'center',
     }).setOrigin(0.5).setDepth(DEPTH_UI + 1).setVisible(false);
@@ -438,7 +438,17 @@
    * @private
    */
   TrasformazioneScene.prototype._showCombatActions = function () {
-    var actionStr = 'Z:ATTACCA | X:DIFENDI | C:OGGETTO | V:IDEA';
+    var w = this.cameras ? this.cameras.main.width : 960;
+    var h = this.cameras ? this.cameras.main.height : 720;
+    var barY = h - 40;
+    var barW = w;
+
+    // Reposition bar dynamically based on viewport
+    this._actionBarBg.setPosition(w / 2, barY);
+    this._actionBarBg.setSize(barW, 50);
+
+    var actionStr = 'Z:ATTACCA  |  X:DIFENDI  |  C:OGGETTO  |  V:IDEA';
+    this._actionText.setPosition(w / 2, barY);
     this._actionText.setText(actionStr);
     this._actionText.setVisible(true);
     this._actionBarBg.setVisible(true);
@@ -504,6 +514,17 @@
    */
   TrasformazioneScene.prototype._startCombat = function () {
     this._state = STATE.COMBAT;
+
+    // Dismiss HUD tutorial overlay if showing (it covers combat UI)
+    if (typeof this.scene.get === 'function') {
+      var hudScene = this.scene.get('HUDScene');
+      if (hudScene && hudScene.tutorialContainer) {
+        hudScene._hideTutorial();
+      }
+    }
+
+    // Show big combat instructions for 5 seconds
+    this._showCombatMessage('Z:ATTACCO  X:DIFESA  C:OGGETTO  V:IDEA', 5000);
 
     // Prepare player data for CombatEngine
     var combatPlayer = {

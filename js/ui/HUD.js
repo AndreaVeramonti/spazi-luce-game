@@ -34,18 +34,15 @@
   // ── Tools ─────────────────────────────────────────────────────────────────
   var TOOLS_ICON_SZ = 16;
   var TOOLS_GAP = 4;
-  var TOOLS_TOP_X = 960 - PAD;
   var TOOLS_TOP_Y = PAD;
 
   // ── Ideas Counter ─────────────────────────────────────────────────────────
-  var IDEAS_RIGHT_X = 960 - PAD;
   var IDEAS_TOP_Y = PAD + 24;
 
   // ── Space Name ────────────────────────────────────────────────────────────
   var SPACE_NAME_Y = 48;
 
   // ── Notifications ─────────────────────────────────────────────────────────
-  var NOTIFY_Y = 680;
   var NOTIFY_DURATION = 2500; // ms to hold visible
   var NOTIFY_FADE = 300;     // ms for fade in/out
 
@@ -103,6 +100,9 @@
   HUDScene.prototype.create = function () {
     this.scene.bringToTop('HUDScene');
 
+    // ── Layout calculations based on current viewport ─────────────────────
+    this._recalcLayout();
+
     // ── HP Bar ────────────────────────────────────────────────────────────
     this.hpBgGfx = this.add.graphics().setDepth(DEPTH_BG);
     this.hpFillGfx = this.add.graphics().setDepth(DEPTH_FILL);
@@ -113,12 +113,13 @@
     this.toolContainer = this.add.container(0, 0).setDepth(DEPTH_TEXT);
 
     // ── Ideas Counter ─────────────────────────────────────────────────────
-    this.ideaText = this.add.text(IDEAS_RIGHT_X, IDEAS_TOP_Y, 'Idee: 0', FONT_SM)
+    this.ideaText = this.add.text(this._ideasRightX, IDEAS_TOP_Y, 'Idee: 0', FONT_SM)
       .setOrigin(1, 0)
       .setDepth(DEPTH_TEXT);
 
     // ── Space Name ────────────────────────────────────────────────────────
-    this.spaceNameText = this.add.text(480, SPACE_NAME_Y, '', FONT_LG)
+    var centerX = this._centerX || 480;
+    this.spaceNameText = this.add.text(centerX, SPACE_NAME_Y, '', FONT_LG)
       .setOrigin(0.5, 0)
       .setAlpha(0)
       .setDepth(DEPTH_TEXT);
@@ -126,7 +127,7 @@
     // ── Notification ──────────────────────────────────────────────────────
     this.notifyQueue = [];
     this.notifyBusy = false;
-    this.notifyText = this.add.text(480, NOTIFY_Y, '', FONT_MD)
+    this.notifyText = this.add.text(centerX, this._notifyY, '', FONT_MD)
       .setOrigin(0.5, 0.5)
       .setAlpha(0)
       .setDepth(DEPTH_TEXT);
@@ -140,6 +141,24 @@
     this.events.on('wake', function () {
       self.scene.bringToTop('HUDScene');
     });
+
+    // ── Handle window resize ──────────────────────────────────────────────
+    if (this.scale) {
+      this.scale.on('resize', function (gameSize) {
+        self._recalcLayout();
+        // Reposition HUD elements based on new layout
+        if (self.spaceNameText) {
+          self.spaceNameText.setPosition(self._centerX, SPACE_NAME_Y);
+        }
+        if (self.notifyText) {
+          self.notifyText.setPosition(self._centerX, self._notifyY);
+        }
+        if (self.ideaText) {
+          self.ideaText.setPosition(self._ideasRightX, IDEAS_TOP_Y);
+        }
+        self._updateTools(self._lastTools || []);
+      });
+    }
 
     // Initial render
     this._drawHpBar(20, 20);
@@ -192,6 +211,7 @@
    * @param {Array<object>} tools - Player's tool inventory items.
    */
   HUDScene.prototype._updateTools = function (tools) {
+    this._lastTools = tools;
     this.toolContainer.removeAll(true);
 
     if (!tools || tools.length === 0) return;
@@ -208,7 +228,8 @@
         if (!this.textures.exists(key)) {
           this.textures.addCanvas(key, canvas);
         }
-        var x = TOOLS_TOP_X - (i * (TOOLS_ICON_SZ + TOOLS_GAP)) - TOOLS_ICON_SZ / 2;
+        var topX = this._toolsTopX || (960 - PAD);
+        var x = topX - (i * (TOOLS_ICON_SZ + TOOLS_GAP)) - TOOLS_ICON_SZ / 2;
         var y = TOOLS_TOP_Y + TOOLS_ICON_SZ / 2;
         var icon = this.add.image(x, y, key).setDepth(DEPTH_TEXT);
         this.toolContainer.add(icon);
@@ -376,17 +397,20 @@
    */
   HUDScene.prototype._showTutorial = function () {
     var self = this;
+    var w = this.cameras ? this.cameras.main.width : 960;
+    var h = this.cameras ? this.cameras.main.height : 720;
+    var cx = w / 2;
 
     this.tutorialContainer = this.add.container(0, 0).setDepth(TUTORIAL_DEPTH);
 
     // ── Semi-transparent backdrop ────────────────────────────────────────
     var overlay = this.add.graphics();
     overlay.fillStyle(C_NERO, TUTORIAL_ALPHA);
-    overlay.fillRect(0, 0, 960, 720);
+    overlay.fillRect(0, 0, w, h);
     this.tutorialContainer.add(overlay);
 
     // ── Title ─────────────────────────────────────────────────────────────
-    var title = this.add.text(480, 140, 'Benvenuto in Spazi Luce', FONT_XL)
+    var title = this.add.text(cx, 140, 'Benvenuto in Spazi Luce', FONT_XL)
       .setOrigin(0.5, 0.5);
     this.tutorialContainer.add(title);
 
@@ -399,16 +423,21 @@
     ];
 
     for (var i = 0; i < lines.length; i++) {
-      var line = this.add.text(480, 220 + i * 42, lines[i], FONT_TUT)
+      var line = this.add.text(cx, 220 + i * 42, lines[i], FONT_TUT)
         .setOrigin(0.5, 0.5);
       this.tutorialContainer.add(line);
     }
 
     // ── Dismiss hint ──────────────────────────────────────────────────────
-    var dismiss = this.add.text(480, 460, 'Premi un tasto per iniziare', FONT_SM)
+    var dismiss = this.add.text(cx, 460, 'Premi un tasto per iniziare', FONT_SM)
       .setOrigin(0.5, 0.5)
       .setColor(C_VERDE_CHIARO);
     this.tutorialContainer.add(dismiss);
+
+    // ── Persist flag immediately so tutorial won't re-appear even if dismissed early ──
+    try {
+      localStorage.setItem(TUTORIAL_KEY, 'true');
+    } catch (e) { /* ignore */ }
 
     // ── Dismiss on any key ────────────────────────────────────────────────
     this.input.keyboard.once('keydown', function () {
@@ -420,6 +449,20 @@
    * Destroy the tutorial overlay container.
    * @private
    */
+  /**
+   * Recalculate all UI positions based on current viewport dimensions.
+   * Called once in create() and on every window resize event.
+   * @private
+   */
+  HUDScene.prototype._recalcLayout = function () {
+    var w = this.cameras ? this.cameras.main.width : 960;
+    var h = this.cameras ? this.cameras.main.height : 720;
+    this._centerX = Math.round(w / 2);
+    this._ideasRightX = w - PAD;
+    this._toolsTopX = w - PAD;
+    this._notifyY = h - 40;
+  };
+
   HUDScene.prototype._hideTutorial = function () {
     if (this.tutorialContainer) {
       this.tutorialContainer.destroy();
