@@ -151,8 +151,246 @@ var MapGenerator = (function () {
     _setSeed(seed);
   }
 
+  // ── Template-based area map generation ──
+
+  // 4 predefined area templates (2D character arrays)
+  // #=WALL, .=FLOOR, O=Church, Z=Cauldron, f=Tree
+  // K/E/P=Enemy, B=Water, T=Wheat, G=Apple, r=Heart, F=Flag
+  var TEMPLATES = {
+    borgo: [
+      '########',
+      '#......#',
+      '#..O...#',
+      '#..f...#',
+      '#.E.P..#',
+      '#..Z...#',
+      '#.....F#',
+      '########'
+    ],
+    bagnere: [
+      '########',
+      '#.K....#',
+      '#..B...#',
+      '#..O...#',
+      '#..K...#',
+      '#......#',
+      '########'
+    ],
+    selva: [
+      '########',
+      '#.T.K..#',
+      '#......#',
+      '#..K...#',
+      '#.K..KG#',
+      '#......#',
+      '########'
+    ],
+    monte: [
+      '########',
+      '#......#',
+      '#.K.r..#',
+      '#......#',
+      '#..K...#',
+      '##.##.##',
+      '#..K...#',
+      '########'
+    ]
+  };
+
+  /**
+   * Get a template by area ID.
+   * @param {string} areaId
+   * @returns {string[]|null} template rows array, or null if not found
+   */
+  function getTemplate(areaId) {
+    return TEMPLATES[areaId] || null;
+  }
+
+  /**
+   * Scale a template to fill a target map size.
+   * Each template cell becomes a block of cellBlockW x cellBlockH tiles.
+   * @param {string[]} template - array of row strings
+   * @param {number} cellBlockW - block width in tiles
+   * @param {number} cellBlockH - block height in tiles
+   * @param {number} mapW - target map width in tiles
+   * @param {number} mapH - target map height in tiles
+   * @returns {{ map: Uint8Array, specials: object }}
+   */
+  function _scaleTemplate(template, cellBlockW, cellBlockH, mapW, mapH) {
+    var map = new Uint8Array(mapW * mapH);
+
+    // Fill with WALL by default
+    for (var i = 0; i < mapW * mapH; i++) {
+      map[i] = 2;
+    }
+
+    var specials = {
+      church: null,
+      cauldron: null,
+      tree: null,
+      enemies: [],
+      ingredients: [],
+      flag: null
+    };
+
+    var rows = template.length;
+    var cols = template[0].length;
+
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        var ch = template[ty][tx];
+
+        var startX = tx * cellBlockW;
+        var startY = ty * cellBlockH;
+        var endX = Math.min(startX + cellBlockW, mapW);
+        var endY = Math.min(startY + cellBlockH, mapH);
+
+        var tileType = (ch === '#') ? 2 : 1;
+
+        for (var by = startY; by < endY; by++) {
+          for (var bx = startX; bx < endX; bx++) {
+            map[by * mapW + bx] = tileType;
+          }
+        }
+
+        // Track special positions at center of block
+        if (ch !== '#' && ch !== '.') {
+          var centerX = Math.floor(startX + cellBlockW / 2);
+          var centerY = Math.floor(startY + cellBlockH / 2);
+          centerX = Math.min(centerX, mapW - 1);
+          centerY = Math.min(centerY, mapH - 1);
+
+          switch (ch) {
+            case 'O': specials.church = { x: centerX, y: centerY }; break;
+            case 'Z': specials.cauldron = { x: centerX, y: centerY }; break;
+            case 'f': specials.tree = { x: centerX, y: centerY }; break;
+            case 'K': specials.enemies.push({ x: centerX, y: centerY }); break;
+            case 'E': specials.enemies.push({ x: centerX, y: centerY }); break;
+            case 'P': specials.enemies.push({ x: centerX, y: centerY }); break;
+            case 'B': specials.ingredients.push({ x: centerX, y: centerY, type: 'water' }); break;
+            case 'T': specials.ingredients.push({ x: centerX, y: centerY, type: 'wheat' }); break;
+            case 'G': specials.ingredients.push({ x: centerX, y: centerY, type: 'apple' }); break;
+            case 'r': specials.ingredients.push({ x: centerX, y: centerY, type: 'heart' }); break;
+            case 'F': specials.flag = { x: centerX, y: centerY }; break;
+          }
+        }
+      }
+    }
+
+    return { map: map, specials: specials };
+  }
+
+  /**
+   * BFS flood fill from playerStart to all special positions.
+   * Carves paths for any unreachable specials.
+   */
+  function _ensureAllReachable(map, mapW, mapH, playerStart, specials) {
+    var targets = [];
+    if (specials.church) targets.push(specials.church);
+    if (specials.cauldron) targets.push(specials.cauldron);
+    if (specials.tree) targets.push(specials.tree);
+    if (specials.flag) targets.push(specials.flag);
+    for (var ei = 0; ei < specials.enemies.length; ei++) {
+      targets.push(specials.enemies[ei]);
+    }
+    for (var ii = 0; ii < specials.ingredients.length; ii++) {
+      targets.push(specials.ingredients[ii]);
+    }
+
+    var visited = new Uint8Array(mapW * mapH);
+    var queue = [{ x: playerStart.x, y: playerStart.y }];
+    visited[playerStart.y * mapW + playerStart.x] = 1;
+
+    var reached = {};
+
+    while (queue.length > 0) {
+      var current = queue.shift();
+
+      for (var t = 0; t < targets.length; t++) {
+        if (current.x === targets[t].x && current.y === targets[t].y) {
+          reached[t] = true;
+        }
+      }
+
+      var dirs = [{x: 1, y: 0}, {x: -1, y: 0}, {x: 0, y: 1}, {x: 0, y: -1}];
+      for (var d = 0; d < dirs.length; d++) {
+        var nx = current.x + dirs[d].x;
+        var ny = current.y + dirs[d].y;
+        if (nx < 0 || nx >= mapW || ny < 0 || ny >= mapH) continue;
+        var idx = ny * mapW + nx;
+        if (visited[idx]) continue;
+        if (map[idx] === 1 || map[idx] === 3) {
+          visited[idx] = 1;
+          queue.push({ x: nx, y: ny });
+        }
+      }
+    }
+
+    // Carve paths for unreachable targets
+    for (var t2 = 0; t2 < targets.length; t2++) {
+      if (!reached[t2]) {
+        _carvePath(map, mapW, mapH, playerStart, targets[t2]);
+      }
+    }
+  }
+
+  /**
+   * Generate a tile map from a predefined area template.
+   * @param {number} viewportW - viewport width in pixels
+   * @param {number} viewportH - viewport height in pixels
+   * @param {number} tileSize - tile size in pixels
+   * @param {string} areaId - area identifier ('borgo', 'bagnere', 'selva', 'monte')
+   * @returns {{ map: Uint8Array, width: number, height: number, playerStart: {x:number, y:number}, specials: object }}
+   */
+  function generateAreaMap(viewportW, viewportH, tileSize, areaId) {
+    var mapW = Math.floor(viewportW / tileSize);
+    var mapH = Math.floor(viewportH / tileSize);
+
+    mapW = Math.max(mapW, 10);
+    mapH = Math.max(mapH, 10);
+
+    var template = getTemplate(areaId);
+    if (!template) {
+      return generate(viewportW, viewportH, tileSize);
+    }
+
+    var rows = template.length;
+    var cols = template[0].length;
+
+    // Snap map dimensions to exact multiples of template size
+    mapW = Math.floor(mapW / cols) * cols;
+    mapH = Math.floor(mapH / rows) * rows;
+    mapW = Math.max(mapW, cols);
+    mapH = Math.max(mapH, rows);
+
+    var cellBlockW = Math.floor(mapW / cols);
+    var cellBlockH = Math.floor(mapH / rows);
+
+    var result = _scaleTemplate(template, cellBlockW, cellBlockH, mapW, mapH);
+
+    // Player start at center of map
+    var playerStart = {
+      x: Math.floor(mapW / 2),
+      y: Math.floor(mapH / 2)
+    };
+    result.map[playerStart.y * mapW + playerStart.x] = 1;
+
+    // Ensure all specials are reachable
+    _ensureAllReachable(result.map, mapW, mapH, playerStart, result.specials);
+
+    return {
+      map: result.map,
+      width: mapW,
+      height: mapH,
+      playerStart: playerStart,
+      specials: result.specials
+    };
+  }
+
   return {
     generate: generate,
+    generateAreaMap: generateAreaMap,
+    getTemplate: getTemplate,
     resetSeed: resetSeed
   };
 })();

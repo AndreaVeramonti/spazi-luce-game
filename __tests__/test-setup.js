@@ -245,5 +245,48 @@ if (typeof Phaser === 'undefined') {
       CENTER_BOTH: 'center_both',
     },
     Game: function () {},
+    Display: {
+      Color: {
+        HexStringToColor: function (hex) {
+          var intVal = parseInt(hex.replace('#', ''), 16);
+          return { color: intVal, red: (intVal >> 16) & 0xFF, green: (intVal >> 8) & 0xFF, blue: intVal & 0xFF, alpha: 1 };
+        },
+      },
+    },
+    GameObjects: {
+      Rectangle: function () {
+        this.fillColor = 0;
+        this.fillAlpha = 1;
+        this.destroy = function () {};
+        this.setFillStyle = function (color, alpha) {
+          this.fillColor = color;
+          if (alpha !== undefined) this.fillAlpha = alpha;
+        };
+      },
+    },
+    Scene: function () {},
   };
 }
+
+// ── Load source files as globals for tests ───────────────────────────────────
+
+const srcFs = require('fs');
+const srcPath = require('path');
+const vm = require('vm');
+
+const SOURCE_DIR = srcPath.resolve(__dirname, '../js');
+const sourceFiles = [
+  'constants.js',
+  'font-loader.js',
+  'systems/MapGenerator.js',
+  'systems/TileRenderer.js',
+  'systems/Player.js',
+  'systems/Inventory.js',
+  'systems/NPC.js',
+  'scenes/BorgoScene.js'
+];
+
+sourceFiles.forEach(function (relPath) {
+  var code = srcFs.readFileSync(srcPath.join(SOURCE_DIR, relPath), 'utf-8');
+  vm.runInThisContext(code, srcPath.join(SOURCE_DIR, relPath));
+});

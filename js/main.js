@@ -20,7 +20,7 @@
     },
     backgroundColor: '#f6f5ee',
     roundPixels: true,
-    scene: [BootScene, TestScene]
+    scene: [BootScene, BorgoScene, BagnereScene, SelvaScene, MonteGemuloScene]
   };
 
   var game = new Phaser.Game(config);

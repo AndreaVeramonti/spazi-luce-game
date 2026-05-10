@@ -18,3 +18,21 @@ var COLORS = Object.freeze({
 function getColor(name) {
   return COLORS[name] || COLORS.NERO;
 }
+
+var GLYPHS = Object.freeze({
+  PLAYER: '/',
+  FOX: 'E',
+  PIG: 'P',
+  MONSTER: 'K',
+  CHURCH: 'O',
+  WATER: 'B',
+  WHEAT: 'T',
+  APPLE: 'G',
+  HEART: 'r',
+  CAULDRON: 'Z',
+  TREE: 'f',
+  LIGHTNING: 'v',
+  FLAG: 'F',
+  POTION: '2',
+  COIN: '9'
+});
