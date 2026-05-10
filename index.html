@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spazi Luce</title>
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <!-- Load order: dependencies first, leaf modules last -->
+    <script src="js/constants.js"></script>
+    <script src="js/types.js"></script>
+    <script src="js/font-data.js"></script>
+    <script src="js/palette.js"></script>
+    <script src="js/tile-generator.js"></script>
+    <script src="js/font-loader.js"></script>
+    <script src="js/glyph-renderer.js"></script>
+    <script src="js/save.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/systems/Inventory.js"></script>
+    <script src="js/systems/IdeaCollection.js"></script>
+    <script src="js/systems/Dialogue.js"></script>
+    <script src="js/systems/Camera.js"></script>
+    <script src="js/systems/Progression.js"></script>
+    <script src="js/systems/GameState.js"></script>
+    <script src="js/systems/Player.js"></script>
+    <script src="js/systems/Combat.js"></script>
+    <!-- Scenes (loaded before main.js so Phaser config can reference them) -->
+    <script src="js/scenes/BootScene.js"></script>
+    <script src="js/scenes/HubScene.js"></script>
+    <script src="js/scenes/AttrezzotecaScene.js"></script>
+    <script src="js/scenes/OrtoScene.js"></script>
+    <script src="js/scenes/FonteScene.js"></script>
+    <script src="js/scenes/TrasformazioneScene.js"></script>
+    <script src="js/scenes/PensatoioScene.js"></script>
+    <script src="js/scenes/EndingScene.js"></script>
+    <!-- UI / Systems / Main (depends on scene globals) -->
+    <script src="js/ui/HUD.js"></script>
+    <script src="js/systems/EnemyTypes.js"></script>
+    <script src="js/ui/Menu.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>
