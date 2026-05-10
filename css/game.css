@@ -12,13 +12,16 @@ body {
 }
 
 #game-container {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
 }
 
 canvas {
-    display: block;
+    display: block !important;
     width: 100vw !important;
     height: 100vh !important;
     image-rendering: crisp-edges;
