@@ -12,7 +12,7 @@ const config = {
     type: Phaser.AUTO,
     width: 960,
     height: 720,
-    pixelArt: true,
+    roundPixels: true,
     parent: 'game-container',
     backgroundColor: '#f6f5ee',
     debug: false,

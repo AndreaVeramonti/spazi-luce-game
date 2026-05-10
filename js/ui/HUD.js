@@ -386,7 +386,7 @@
     this.tutorialContainer.add(overlay);
 
     // ── Title ─────────────────────────────────────────────────────────────
-    var title = this.add.text(480, 180, 'Benvenuto in Spazi Luce', FONT_XL)
+    var title = this.add.text(480, 140, 'Benvenuto in Spazi Luce', FONT_XL)
       .setOrigin(0.5, 0.5);
     this.tutorialContainer.add(title);
 
@@ -399,13 +399,13 @@
     ];
 
     for (var i = 0; i < lines.length; i++) {
-      var line = this.add.text(480, 260 + i * 32, lines[i], FONT_TUT)
+      var line = this.add.text(480, 220 + i * 42, lines[i], FONT_TUT)
         .setOrigin(0.5, 0.5);
       this.tutorialContainer.add(line);
     }
 
     // ── Dismiss hint ──────────────────────────────────────────────────────
-    var dismiss = this.add.text(480, 440, 'Premi un tasto per iniziare', FONT_SM)
+    var dismiss = this.add.text(480, 460, 'Premi un tasto per iniziare', FONT_SM)
       .setOrigin(0.5, 0.5)
       .setColor(C_VERDE_CHIARO);
     this.tutorialContainer.add(dismiss);
