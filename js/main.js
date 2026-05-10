@@ -13,7 +13,8 @@ const config = {
     width: 960,
     height: 720,
     pixelArt: true,
-    backgroundColor: '#302d2e',
+    parent: 'game-container',
+    backgroundColor: '#f6f5ee',
     debug: false,
     scene: [BootScene, HubScene, AttrezzotecaScene, OrtoScene, FonteScene, TrasformazioneScene, PensatoioScene, EndingScene, HUDScene, PauseMenuScene],
     scale: {

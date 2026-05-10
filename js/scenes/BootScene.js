@@ -48,6 +48,20 @@
   BootScene.prototype.create = function () {
     var self = this;
 
+    // Show loading screen immediately while fonts load
+    var w = self.sys.game.config.width;
+    self.add.text(w / 2, 200, 'Spazi Luce', {
+      fontFamily: 'QSci',
+      fontSize: '48px',
+      color: '#302d2e'
+    }).setOrigin(0.5);
+
+    self.add.text(w / 2, 300, 'Caricamento...', {
+      fontFamily: 'QSci',
+      fontSize: '24px',
+      color: '#66c1bf'
+    }).setOrigin(0.5);
+
     var fontLoad = fontReady();
     var timeout  = new Promise(function (resolve) {
       setTimeout(resolve, 10000);
