@@ -1,26 +1,38 @@
-(function() {
-    const style = document.createElement('style');
-    style.textContent =
-        "@font-face { font-family: 'QSciIcon'; src: url(data:font/otf;base64," +
-        QSCI_ICON_B64 + "); }" +
-        "@font-face { font-family: 'QSci'; src: url(data:font/otf;base64," +
-        QSCI_B64 + "); }";
-    document.head.appendChild(style);
-})();
+// main.js — Phaser Game Configuration
+// Must be loaded LAST (all other JS files first)
 
-const config = {
+(function () {
+  'use strict';
+
+  // Inject @font-face for QSciIcon
+  var style = document.createElement('style');
+  style.textContent = [
+    '@font-face { font-family: "QSciIcon"; src: url("data:application/x-font-opentype;base64,' + QSCI_ICON_B64 + '") format("opentype"); font-weight: normal; font-style: normal; }',
+    '@font-face { font-family: "QSci"; src: url("data:application/x-font-opentype;base64,' + QSCI_B64 + '") format("opentype"); font-weight: normal; font-style: normal; }'
+  ].join('\n');
+  document.head.appendChild(style);
+
+  var config = {
     type: Phaser.AUTO,
-    width: 960,
-    height: 720,
-    roundPixels: true,
-    parent: 'game-container',
-    backgroundColor: '#f6f5ee',
-    debug: false,
-    scene: [BootScene, HubScene, AttrezzotecaScene, OrtoScene, FonteScene, TrasformazioneScene, PensatoioScene, EndingScene, HUDScene, PauseMenuScene],
     scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
-    }
-};
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+    backgroundColor: '#f6f5ee',
+    roundPixels: true,
+    scene: [BootScene, TestScene]
+  };
 
-const game = new Phaser.Game(config);
+  var game = new Phaser.Game(config);
+
+  // Handle game pause when tab loses focus
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      game.loop.sleep();
+    } else {
+      game.loop.wake();
+    }
+  });
+
+  window.Game = game;
+})();

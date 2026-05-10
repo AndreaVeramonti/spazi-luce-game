@@ -1,29 +1,4 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background-color: #302d2e;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-}
-
-#game-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-}
-
-canvas {
-    display: block !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #302d2e; }
+#game-container { width: 100vw; height: 100vh; position: fixed; top: 0; left: 0; }
+canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelated; }

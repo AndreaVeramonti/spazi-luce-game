@@ -1,94 +1,49 @@
-/**
- * Spazi Luce — Boot Scene
- * ========================
- * Initial loading scene. Loads fonts, initialises audio,
- * checks for existing save data, then transitions to HubScene.
- *
- * Exposed as window.BootScene — no module system (IIFE pattern).
- *
- * @file
- */
-
-(function () {
+var BootScene = (function () {
   'use strict';
 
-  /**
-   * BootScene constructor.
-   * Extends Phaser.Scene via prototypal inheritance (no ES6 class).
-   *
-   * @constructor
-   * @extends Phaser.Scene
-   */
   function BootScene() {
-    Phaser.Scene.call(this, { key: 'Boot' });
+    Phaser.Scene.call(this, { key: 'BootScene' });
   }
 
   BootScene.prototype = Object.create(Phaser.Scene.prototype);
   BootScene.prototype.constructor = BootScene;
 
-  // ── Phaser Scene Lifecycle ─────────────────────────────────────────────────
-
-  /**
-   * Preload — kick off font loading as early as possible.
-   * The actual await + timeout is handled in create() because Phaser's preload
-   * is synchronous from the engine's perspective.
-   *
-   * @override
-   */
-  BootScene.prototype.preload = function () {
-    loadFonts();
-  };
-
-  /**
-   * Create — wait for fonts (with 10s timeout), initialise audio engine,
-   * check for existing save data, then transition to HubScene.
-   *
-   * @override
-   */
   BootScene.prototype.create = function () {
     var self = this;
+    var w = this.scale.width;
+    var h = this.scale.height;
 
-    // Show loading screen immediately while fonts load
-    var w = self.sys.game.config.width;
-    self.add.text(w / 2, 200, 'Spazi Luce', {
-      fontFamily: 'QSci',
-      fontSize: '48px',
-      color: '#302d2e'
+    // Show title while loading
+    this.add.text(w / 2, h / 2 - 40, 'Spazi Luce', {
+      fontSize: Math.max(Math.floor(h / 12), 24) + 'px',
+      color: '#302d2e',
+      fontFamily: 'QSci'
     }).setOrigin(0.5);
 
-    self.add.text(w / 2, 300, 'Caricamento...', {
-      fontFamily: 'QSci',
-      fontSize: '24px',
-      color: '#66c1bf'
+    this.add.text(w / 2, h / 2 + 20, 'Caricamento...', {
+      fontSize: Math.max(Math.floor(h / 20), 16) + 'px',
+      color: '#66c1bf',
+      fontFamily: 'QSci'
     }).setOrigin(0.5);
 
-    var fontLoad = fontReady();
-    var timeout  = new Promise(function (resolve) {
-      setTimeout(resolve, 10000);
-    });
+    // Load fonts with 5s timeout
+    var timeout = setTimeout(function () {
+      self.scene.start('TestScene');
+    }, 5000);
 
-    Promise.race([fontLoad, timeout]).then(function () {
-      SoundManager.init();
-
-      // Initialise game state — load from save or start new game
-      var existingSave = SaveManager.getLatestSave();
-      GameStateManager.init(!existingSave);
-
-      self.scene.launch('HUDScene');
-      self.scene.launch('PauseMenuScene');
-
-      // Resume from the last visited space, or start at the hub
-      var lastSpace = GameStateManager.getLastSpace();
-      if (lastSpace && lastSpace !== 'studio') {
-        self.scene.start(GameStateManager.getSceneKey(lastSpace), { _fadeIn: true });
-      } else {
-        self.scene.start('HubScene', { _fadeIn: true });
-      }
-    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        clearTimeout(timeout);
+        self.scene.start('TestScene');
+      });
+    } else {
+      // Fallback: wait and proceed
+      setTimeout(function () {
+        clearTimeout(timeout);
+        self.scene.start('TestScene');
+      }, 1000);
+    }
   };
 
-  // ── Export ─────────────────────────────────────────────────────────────────
-
-  window.BootScene = BootScene;
-
+  return BootScene;
 })();
