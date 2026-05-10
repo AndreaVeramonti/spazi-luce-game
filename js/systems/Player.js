@@ -20,7 +20,7 @@
   /** Default glyph character for the player sprite. */
   var PLAYER_GLYPH = '@';
   /** Colour name for the player sprite (Crema — light beige). */
-  var PLAYER_COLOR = '#f6f5ee';
+  var PLAYER_COLOR = '#66c1bf';
   /** Font family for the player glyph. */
   var PLAYER_FONT = 'QSciIcon';
   /** Texture key registered with Phaser for the player sprite. */

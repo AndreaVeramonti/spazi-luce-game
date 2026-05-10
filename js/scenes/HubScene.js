@@ -107,6 +107,12 @@
 
     // Input
     this.cursors  = this.input.keyboard.createCursorKeys();
+    this.wasd = {
+      up:    this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+      down:  this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+      left:  this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+      right: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+    };
     this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 
     // Interaction prompt (hidden)
@@ -296,10 +302,10 @@
     this._moveTimer = 0;
 
     var dir = null;
-    if (this.cursors.up.isDown)           dir = DIRECTIONS.UP;
-    else if (this.cursors.down.isDown)    dir = DIRECTIONS.DOWN;
-    else if (this.cursors.left.isDown)    dir = DIRECTIONS.LEFT;
-    else if (this.cursors.right.isDown)   dir = DIRECTIONS.RIGHT;
+    if (this.cursors.up.isDown || this.wasd.up.isDown)                dir = DIRECTIONS.UP;
+    else if (this.cursors.down.isDown || this.wasd.down.isDown)       dir = DIRECTIONS.DOWN;
+    else if (this.cursors.left.isDown || this.wasd.left.isDown)       dir = DIRECTIONS.LEFT;
+    else if (this.cursors.right.isDown || this.wasd.right.isDown)     dir = DIRECTIONS.RIGHT;
 
     if (dir) this.player.move(dir);
 
