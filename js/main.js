@@ -8,23 +8,18 @@
     document.head.appendChild(style);
 })();
 
-var GAME_W = window.innerWidth;
-var GAME_H = window.innerHeight;
-
 const config = {
     type: Phaser.AUTO,
-    width: GAME_W,
-    height: GAME_H,
+    width: 960,
+    height: 720,
     roundPixels: true,
     parent: 'game-container',
     backgroundColor: '#f6f5ee',
     debug: false,
     scene: [BootScene, HubScene, AttrezzotecaScene, OrtoScene, FonteScene, TrasformazioneScene, PensatoioScene, EndingScene, HUDScene, PauseMenuScene],
     scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: GAME_W,
-        height: GAME_H
+        mode: Phaser.Scale.NONE,
+        autoCenter: Phaser.Scale.CENTER_BOTH
     }
 };
 
